@@ -1,0 +1,547 @@
+<SKIPPED_HTML_EDIT_MODE></SKIPPED_HTML_EDIT_MODE>
+Here's the updated weather app with a search bar and Celsius temperature display:
+
+```html
+`weather-app.html`
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+        }
+        
+        .weather-container {
+            width: 90%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .search-bar {
+            flex-grow: 1;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar:focus {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .search-btn {
+            margin-left: 10px;
+            padding: 12px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.8);
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+        
+        .location {
+            margin-bottom: 20px;
+        }
+        
+        .location h2 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .location p {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .weather-icon {
+            margin: 20px 0;
+            position: relative;
+            height: 120px;
+        }
+        
+        .temperature-container {
+            display: flex;
+            justify-content: center;
+            align-items: baseline;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .temperature {
+            font-size: 4rem;
+            font-weight: 300;
+        }
+        
+        .unit {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .unit:hover {
+            opacity: 0.8;
+        }
+        
+        .details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .detail-item i {
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .forecast {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .forecast-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+            padding: 0 10px;
+        }
+        
+        .forecast-item p {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .weather-icon i {
+            font-size: 5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .sun {
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+        
+        .cloud {
+            color: #f0f8ff;
+            text-shadow: 0 0 15px rgba(240, 248, 255, 0.5);
+        }
+        
+        .wind {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .wind span {
+            position: absolute;
+            display: block;
+            color: rgba(255, 255, 255, 0.3);
+            animation: animate 10s linear infinite;
+        }
+        
+        @keyframes animate {
+            0% {
+                transform: translateY(-100%) translateX(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(1000%) translateX(10px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        .toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        
+        /* Background dots animation */
+        .dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -2;
+        }
+        
+        .dots span {
+            position: absolute;
+            display: block;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: fade 15s linear infinite;
+        }
+        
+        @keyframes fade {
+            0% {
+                opacity: 0;
+                transform: scale(0) translateY(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1) translateY(-100px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="weather-container">
+        <button class="toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+        
+        <div class="search-container">
+            <input type="text" class="search-bar" placeholder="Search city..." id="search-input">
+            <button class="search-btn" onclick="searchWeather()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        
+        <div class="location">
+            <h2 id="city-name">San Francisco</h2>
+            <p id="date-time">Friday, May 19 • 3:30 PM</p>
+        </div>
+        
+        <div class="weather-icon">
+            <i class="fas fa-sun sun" id="weather-icon"></i>
+        </div>
+        
+        <div class="temperature-container">
+            <span class="temperature" id="temperature">22</span>
+            <span class="unit" onclick="toggleUnit()">°C</span>
+        </div>
+        
+        <div class="condition">
+            <p id="weather-description">Sunny with light winds</p>
+        </div>
+        
+        <div class="details">
+            <div class="detail-item">
+                <i class="fas fa-wind"></i>
+                <span id="wind-speed">13 km/h</span>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-tint"></i>
+                <span id="humidity">65%</span>
+            </div>
+            <div class="detail-item">
+                <i class="fas fa-arrow-up"></i>
+                <span id="uv-index">UV 7</span>
+            </div>
+        </div>
+        
+        <div class="forecast" id="forecast">
+            <div class="forecast-item">
+                <p>Sat</p>
+                <i class="fas fa-sun sun"></i>
+                <p>22°</p>
+            </div>
+            <div class="forecast-item">
+                <p>Sun</p>
+                <i class="fas fa-cloud sun"></i>
+                <p>20°</p>
+            </div>
+            <div class="forecast-item">
+                <p>Mon</p>
+                <i class="fas fa-cloud-showers-heavy"></i>
+                <p>18°</p>
+            </div>
+            <div class="forecast-item">
+                <p>Tue</p>
+                <i class="fas fa-cloud-sun"></i>
+                <p>21°</p>
+            </div>
+            <div class="forecast-item">
+                <p>Wed</p>
+                <i class="fas fa-sun sun"></i>
+                <p>24°</p>
+            </div>
+        </div>
+        
+        <!-- Animated wind elements -->
+        <div class="wind" id="wind"></div>
+        
+        <!-- Background dots -->
+        <div class="dots" id="dots"></div>
+    </div>
+
+    <script>
+        // Initial weather data (in Celsius)
+        let currentWeather = {
+            city: "San Francisco",
+            temp: 22,
+            description: "Sunny with light winds",
+            wind: 13,
+            humidity: 65,
+            uv: 7,
+            icon: "fa-sun",
+            forecast: [
+                {day: "Sat", temp: 22, icon: "fa-sun"},
+                {day: "Sun", temp: 20, icon: "fa-cloud"},
+                {day: "Mon", temp: 18, icon: "fa-cloud-showers-heavy"},
+                {day: "Tue", temp: 21, icon: "fa-cloud-sun"},
+                {day: "Wed", temp: 24, icon: "fa-sun"}
+            ]
+        };
+        
+        let isCelsius = true;
+        
+        // Initialize display
+        function displayWeather() {
+            document.getElementById('city-name').textContent = currentWeather.city;
+            document.getElementById('temperature').textContent = currentWeather.temp;
+            document.getElementById('weather-description').textContent = currentWeather.description;
+            document.getElementById('wind-speed').textContent = `${currentWeather.wind} km/h`;
+            document.getElementById('humidity').textContent = `${currentWeather.humidity}%`;
+            document.getElementById('uv-index').textContent = `UV ${currentWeather.uv}`;
+            document.getElementById('weather-icon').className = `fas ${currentWeather.icon} sun`;
+            
+            // Update forecast
+            const forecastContainer = document.getElementById('forecast');
+            forecastContainer.innerHTML = '';
+            
+            currentWeather.forecast.forEach(day => {
+                const forecastItem = document.createElement('div');
+                forecastItem.className = 'forecast-item';
+                forecastItem.innerHTML = `
+                    <p>${day.day}</p>
+                    <i class="fas ${day.icon} ${day.icon.includes('sun') ? 'sun' : ''}"></i>
+                    <p>${day.temp}°</p>
+                `;
+                forecastContainer.appendChild(forecastItem);
+            });
+        }
+        
+        // Temperature unit toggle
+        function toggleUnit() {
+            isCelsius = !isCelsius;
+            const tempElement = document.getElementById('temperature');
+            const unitElement = document.querySelector('.unit');
+            
+            if (isCelsius) {
+                // Convert Fahrenheit to Celsius (F-32)*5/9
+                tempElement.textContent = Math.round((parseInt(tempElement.textContent) - 32) * 5/9);
+                unitElement.textContent = '°C';
+                
+                // Update forecast to Celsius
+                const forecastItems = document.querySelectorAll('.forecast-item p:last-child');
+                forecastItems.forEach(item => {
+                    const temp = parseInt(item.textContent);
+                    item.textContent = `${Math.round((temp - 32) * 5/9)}°`;
+                });
+            } else {
+                // Convert Celsius to Fahrenheit (C*9/5)+32
+                tempElement.textContent = Math.round(parseInt(tempElement.textContent) * 9/5 + 32);
+                unitElement.textContent = '°F';
+                
+                // Update forecast to Fahrenheit
+                const forecastItems = document.querySelectorAll('.forecast-item p:last-child');
+                forecastItems.forEach(item => {
+                    const temp = parseInt(item.textContent);
+                    item.textContent = `${Math.round(temp * 9/5 + 32)}°`;
+                });
+            }
+        }
+        
+        // Search functionality (mock)
+        function searchWeather() {
+            const searchInput = document.getElementById('search-input');
+            if (searchInput.value.trim() === '') return;
+            
+            // Mock API response
+            const mockCityWeather = {
+                city: searchInput.value.trim(),
+                temp: Math.floor(Math.random() * 15) + 15, // Random temp between 15-30°C
+                description: ["Sunny", "Cloudy", "Rainy", "Partly Cloudy"][Math.floor(Math.random() * 4)],
+                wind: Math.floor(Math.random() * 10) + 5,
+                humidity: Math.floor(Math.random() * 40) + 40,
+                uv: Math.floor(Math.random() * 5) + 3,
+                icon: ["fa-sun", "fa-cloud", "fa-cloud-sun", "fa-cloud-showers-heavy"][Math.floor(Math.random() * 4)],
+                forecast: []
+            };
+            
+            // Generate forecast
+            for (let i = 0; i < 5; i++) {
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const date = new Date();
+                date.setDate(date.getDate() + i + 1);
+                
+                mockCityWeather.forecast.push({
+                    day: dayNames[date.getDay()],
+                    temp: mockCityWeather.temp + Math.floor(Math.random() * 5) - 2,
+                    icon: ["fa-sun", "fa-cloud", "fa-cloud-sun", "fa-cloud-showers-heavy"][Math.floor(Math.random() * 4)]
+                });
+            }
+            
+            currentWeather = mockCityWeather;
+            displayWeather();
+            
+            // Reset to Celsius if it was in Fahrenheit
+            if (!isCelsius) {
+                isCelsius = true;
+                document.querySelector('.unit').textContent = '°C';
+            }
+            
+            // Clear search input
+            searchInput.value = '';
+        }
+        
+        // Handle Enter key in search
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchWeather();
+            }
+        });
+        
+        // Create wind animation elements
+        const wind = document.getElementById('wind');
+        for (let i = 0; i < 20; i++) {
+            const span = document.createElement('span');
+            span.innerHTML = '<i class="far fa-snowflake"></i>';
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.animationDuration = 5 + Math.random() * 15 + 's';
+            span.style.animationDelay = Math.random() * 5 + 's';
+            span.style.fontSize = Math.random() * 15 + 5 + 'px';
+            wind.appendChild(span);
+        }
+        
+        // Create background dots
+        const dots = document.getElementById('dots');
+        for (let i = 0; i < 30; i++) {
+            const span = document.createElement('span');
+            span.style.width = Math.random() * 10 + 5 + 'px';
+            span.style.height = span.style.width;
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.top = Math.random() * 100 + 'vh';
+            span.style.animationDuration = 5 + Math.random() * 20 + 's';
+            span.style.animationDelay = Math.random() * 10 + 's';
+            dots.appendChild(span);
+        }
+        
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.style.background.includes('darkslategray');
+            
+            if (isDark) {
+                body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                document.querySelector('.toggle i').className = 'fas fa-moon';
+            } else {
+                body.style.background = 'linear-gradient(135deg, darkslategray 0%, #121212 100%)';
+                document.querySelector('.toggle i').className = 'fas fa-sun';
+            }
+        }
+        
+        // Initialize weather display
+        displayWeather();
+        
+        // Update date time
+        function updateDateTime() {
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit' };
+            const now = new Date();
+            
+            const dateStr = now.toLocaleDateString('en-US', options);
+            const timeStr = now.toLocaleTimeString('en-US', timeOptions);
+            
+            document.getElementById('date-time').textContent = `${dateStr} • ${timeStr}`;
+        }
+        
+        updateDateTime();
+        setInterval(updateDateTime, 60000); // Update time every minute
+    </script>
+</body>
+</html>
+
+```
+
+
+```
+
